@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.9-beta1 (2026-12-21)
+
+- The game no longer crashes with the ImGui overlay turned off (`BG3LE_IMGUI=0`) (#20, thanks to lanlee212). bg3le
+  built the extender's engine tables only when the overlay started, so with it off, the first time a mod read a
+  component an entity hadn't committed, the game jumped through a null pointer. The tables are built at start-up now.
+- With the overlay off, `Ext.IMGUI.NewWindow` returns a window that nothing draws, as upstream's does, instead of
+  raising "the ImGui overlay is off". MCM and other mods with ImGui panels load again in that mode.
+
 ## v0.4.8 (2026-12-18)
 
 - Equipping or unequipping an item no longer aborts the game when UAWarCaster is installed (#13, #14, thanks to
