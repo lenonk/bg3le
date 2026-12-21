@@ -42,6 +42,10 @@ namespace bg3le { void install_entity_trace_hook(); }
 
 namespace bg3le {
 void install_path_override_hook();
+// src/vendor/extender_globals.cpp; the overlay also calls it, but may be off.
+void extender_globals_init();
+bool imgui_overlay_wanted();
+void imgui_api_init();
 }
 extern "C" void bg3le_note_game_server(void* server);
 #include "stackdump.h"
@@ -80,6 +84,7 @@ extern "C" bool bg3le_stats_attr_at(void const* object, std::size_t index,
 extern "C" bool bg3le_stats_attr_set(void const* object, std::size_t index,
                                      int raw);
 extern "C" bool bg3le_install_game_allocator(void* alloc, void* free);
+extern "C" bool bg3le_game_allocator_ready();
 extern "C" void bg3le_corelib_strings_install();
 
 // Points bg3se's GameAllocRaw/GameFree at the engine's own heap, so any bg3se
@@ -511,6 +516,11 @@ void ensure_symbols() {
         install_tick_hook();
         ecs::install_container_capture();
         install_game_allocator();
+        if (bg3le_game_allocator_ready()) {
+            extender_globals_init();
+            // Overlay off: widgets are still built, as upstream's are when nothing draws them.
+            if (!imgui_overlay_wanted()) imgui_api_init();
+        }
         fast_alloc_install();
         install_path_override_hook();
     });

@@ -378,9 +378,8 @@ widget fires on the render thread, which must not touch a Lua state.
 **`Lua/LuaBinding.cpp` — `nse_lua_report_handled_error` returns while
 there is no `gExtender`.** The Lua fork calls it on every error raised under
 `xpcall`, and upstream reads `gExtender->GetLuaDebugger()` unconditionally.
-Upstream creates the extender before any Lua runs; bg3le creates it when the
-overlay starts, which is after the engine heap is up and never when running
-headless. Until then `xpcall(f, debug.traceback)` around any error killed
+Upstream creates the extender before any Lua runs; bg3le creates it once the
+engine heap is installed, which is after the first Lua states are built. Until then `xpcall(f, debug.traceback)` around any error killed
 the game.
 
 **`Extender/Client/IMGUI/IMGUI.cpp` — `ImageReference::BindIcon` returns
@@ -388,6 +387,10 @@ false while `ls__gTextureAtlasMap` is unset.** Upstream dereferences it
 unconditionally; bg3le has not located the texture atlas map, so an
 `AddImageButton` with an icon crashed the game. It now fails the way an
 unknown icon does, and the button is drawn without its image.
+
+**`Extender/Client/IMGUI/IMGUI.cpp` — `ImageReference::Bind` returns
+false with `BG3LE_IMGUI=0`.** Nothing renders then, so there is no texture to
+bind; without the check every image widget logged two warnings.
 
 **`Extender/Client/IMGUI/IMGUI.cpp` — `IMGUIManager::Update` draws
 `ShowErrorAndExitGame`'s dialog.** One call, `bg3le_imgui_draw_error()`, after

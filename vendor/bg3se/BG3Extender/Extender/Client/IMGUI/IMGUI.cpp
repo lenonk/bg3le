@@ -26,7 +26,7 @@ extern "C" void bg3le_imgui_draw_error();
 extern "C" void* bg3le_texture_acquire(uint32_t id);
 extern "C" bool bg3le_texture_release(uint32_t id);
 extern "C" void* bg3le_resource_bank_get(uint32_t type, uint32_t key);
-namespace bg3le { bool safe_read(const void* addr, void* out, std::size_t n); }
+namespace bg3le { bool safe_read(const void* addr, void* out, std::size_t n); bool imgui_overlay_wanted(); }
 
 // bg3le: a descriptor's first view as it is now, read without trusting the descriptor.
 static void* bg3le_descriptor_view(bg3se::TextureDescriptor* descriptor)
@@ -67,6 +67,9 @@ ImageReference::~ImageReference()
 
 bool ImageReference::Bind(FixedString const& iconOrTexture)
 {
+    // bg3le: with BG3LE_IMGUI=0 nothing renders, so there is no texture to bind.
+    if (!bg3le::imgui_overlay_wanted()) return false;
+
     if (!BindIcon(iconOrTexture) && !BindTexture(iconOrTexture)) {
         WARN("Unable to load icon or texture resource '%s'", iconOrTexture.GetString());
         return false;
